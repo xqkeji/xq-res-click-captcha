@@ -1,5 +1,5 @@
 /*!
- * xq-click-captcha v2.1.3 (https://xqkeji.cn/demo/xq-click-captcha)
+ * xq-click-captcha v2.1.4 (https://xqkeji.cn/demo/xq-click-captcha)
  * Author xqkeji.cn
  * LICENSE AGPL-3.0-only
  * Copyright 2026 xqkeji.cn
@@ -2243,8 +2243,7 @@
     alert.textContent = DEFAULT_ERROR_TEXT;
     node.replaceChildren(alert);
   }
-  var OK_VISIBLE_MS = 3e3;
-  var ERROR_VISIBLE_MS = 2e3;
+  var VISIBLE_MS = 3e3;
   var FADE_MS = 150;
   var Message = class {
     constructor(dom, selectors) {
@@ -2275,7 +2274,7 @@
               target.hidden = true;
             }, FADE_MS)
           );
-        }, ok ? OK_VISIBLE_MS : ERROR_VISIBLE_MS)
+        }, VISIBLE_MS)
       );
     }
     hideOk() {
@@ -2451,8 +2450,13 @@
     }
     content.append(header);
     const body = el("div", "modal-body");
+    const messages = buildMessages(spec.messages);
     body.append(...spec.body.top ?? []);
-    body.append(...buildMessages(spec.messages));
+    if (spec.messages.container) {
+      spec.messages.container.append(...messages);
+    } else {
+      body.append(...messages);
+    }
     body.append(...spec.body.bottom ?? []);
     content.append(body);
     const footer = el("div", ["modal-footer", spec.footerClass].filter(Boolean).join(" "));
@@ -3223,9 +3227,10 @@
     stage.append(loading, image, markerLayer);
     const hint = el("div", `alert alert-primary ${SEL.hint.slice(1)} small text-center mt-2 mb-0`, { role: "status" });
     hint.textContent = options.hintText;
-    return [stage, hint];
+    return { stage, hint };
   }
   function shellSpec(options) {
+    const { stage, hint } = buildStage(options);
     return {
       id: SEL.modal.slice(1),
       kind: "click",
@@ -3239,10 +3244,12 @@
       titleId: TITLE_ID,
       // 关闭按钮走 Bootstrap 的 data-bs-dismiss，hide.bs.modal 由 core 上报为用户关闭。
       close: { mode: "dismiss" },
-      body: { top: buildStage(options) },
+      body: { top: [stage, hint] },
+      // 类名里的 xq-captcha-message 是两包共用的浮层规则；绝对定位后 mt-* 不参与布局，故不带。
       messages: {
-        error: `alert alert-danger fade xq-captcha-message ${SEL.msgError.slice(1)} small text-center mt-2 mb-0`,
-        ok: `alert alert-success fade xq-captcha-message ${SEL.msgOk.slice(1)} small text-center mt-2 mb-0`
+        container: stage,
+        error: `alert alert-danger fade xq-captcha-message ${SEL.msgError.slice(1)} small text-center mb-0`,
+        ok: `alert alert-success fade xq-captcha-message ${SEL.msgOk.slice(1)} small text-center mb-0`
       },
       footerClass: "xq-captcha-footer",
       copyrightClass: "xq-captcha-copyright me-auto text-secondary small text-decoration-none",
@@ -3457,7 +3464,7 @@ bootstrap/js/dist/modal.js:
 xq-captcha-core/dist/logic.mjs:
 xq-captcha-core/dist/index.mjs:
   (*!
-   * xq-captcha-core v2.1.1 (https://xqkeji.cn/)
+   * xq-captcha-core v2.2.0 (https://xqkeji.cn/)
    * Author xqkeji.cn
    * LICENSE AGPL-3.0-only
    * Copyright 2026 xqkeji.cn

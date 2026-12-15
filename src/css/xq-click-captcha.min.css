@@ -1,5 +1,5 @@
 /*!
- * xq-click-captcha v2.1.4 (https://xqkeji.cn/demo/xq-click-captcha)
+ * xq-click-captcha v2.1.6 (https://xqkeji.cn/demo/xq-click-captcha)
  * Author xqkeji.cn
  * LICENSE AGPL-3.0-only
  * Copyright 2026 xqkeji.cn
